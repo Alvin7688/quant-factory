@@ -1,0 +1,26 @@
+{
+ "built_at": "2026-12-31 12:32:08",
+ "datasets": {
+  "crypto_1m": {
+   "path": "data/crypto_1m.parquet",
+   "rows": 1620000,
+   "symbols": 25,
+   "ts_min_ms": 1791797940000,
+   "ts_max_ms": 1795685880000
+  },
+  "ashare_daily": {
+   "path": "data/ashare_daily.parquet",
+   "rows": 299824,
+   "symbols": 375,
+   "date_min": "2023-08-01",
+   "date_max": "2026-12-30"
+  },
+  "tf_px": {
+   "path": "data/tf_px.parquet",
+   "rows": 7618853,
+   "symbols": 4,
+   "at_min": 1796765686.0,
+   "at_max": 1798684769.0
+  }
+ }
+}

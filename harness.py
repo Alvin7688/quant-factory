@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 KLINES = '/Volumes/T7/Hermes-Home/projects/independent-trading/data/klines'
+QF = os.path.dirname(os.path.abspath(__file__))
 FEE = 0.002          # 双边手续费 0.2%（示例）
 HOLD = 4             # 持有 bar 数
 
@@ -110,6 +111,7 @@ def main():
     ap.add_argument('--tf', default='1h')
     ap.add_argument('--symbols', default='all')
     ap.add_argument('--hold', type=int, default=HOLD)
+    ap.add_argument('--attempts', default=os.path.join(QF, 'attempts.jsonl'))
     a = ap.parse_args()
     syms = sorted(f[:-6] for f in os.listdir(KLINES) if f.endswith('.jsonl'))
     if a.symbols != 'all':
@@ -125,6 +127,17 @@ def main():
             ev['name'], ev['n'], ev['mean'], ev['std'], ev['t'], ev['win'] * 100,
             ev['t_train'], ev['t_test'] or 0, ev['test_n'], ev['haircut_mean'],
             ev['verdict']) if ev['n'] >= 10 else ev)
+    # 每一次尝试都记账（多重检验的 deflate 需要 attempts 数）
+    import time
+    with open(a.attempts, 'a', encoding='utf-8') as fh:
+        for ev in rows:
+            rec = {'ts': time.strftime('%Y-%m-%d %H:%M:%S'), 'name': ev['name'],
+                   'tf': a.tf, 'hold': a.hold, 'symbols': len(bars),
+                   'data': 'crypto_1m 25 syms 45d', 'verdict': ev['verdict']}
+            for k in ('n', 'mean', 'std', 't', 'win', 't_train', 't_test', 'test_n', 'haircut_mean'):
+                if k in ev:
+                    rec[k] = round(float(ev[k]), 5) if isinstance(ev[k], (int, float)) else ev[k]
+            fh.write(json.dumps(rec, ensure_ascii=False) + '\n')
 
 
 if __name__ == '__main__':

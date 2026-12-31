@@ -1,19 +1,38 @@
-# quant-factory · 量化工场（2026-12-31 D0）
+# quant-factory · 量化工场（D1：数据面已建）
 
 > 「回放优先」的研究工厂：**idea → 回放 5 分钟 → 预注册 → 纸盘 24h → 判定 → 小额实盘**
 > 完整方案：`/Volumes/T7/Hermes-Home/docs/plans/2026-12-31-quant-factory-0to1.md`
 > 判据依据：`/Volumes/T7/Hermes-Home/governance/{PRINCIPLES,GOALS,EMPIRICAL_RESEARCH}.md`
 
-## 现状（D0 骨架）
+## 现状（D1 · 2026-12-31 12:32 建好）
 
 ```
 quant-factory/
-├── workbench_lite.py     # 「趋势工作台 Lite」：8 指标 × 2 周期 × N 币 → 偏多/偏空票数（已跑通）
+├── workbench_lite.py     # 「趋势工作台 Lite」：8 指标 × 2 周期 × N 币 → 偏多/偏空票数
 ├── harness.py            # 回放评估闸门：t=(mean/std)*sqrt(n) · 70/30 留出 · 25% haircut · REJECT/PASS
-├── data/                 # 验证用数据（不入库）
-│   └── tf_px.parquet     # 415MB jsonl → 48.7MB（ZSTD），2.1s，7,618,853 行
+├── data_layer.py         # L1 数据面：build / info / selftest，唯一入口 load_bars()
+├── attempts.jsonl        # 每一次尝试的账本（deflate 用）
+├── data/                 # parquet（不入库）
+│   ├── crypto_1m.parquet # 25 alt × 1m × 45 天 = 1,620,000 行 / 33MB
+│   ├── ashare_daily.parquet # 375 标的 × 日线 = 299,824 行 / 4.5MB（2023-08-01 ~ 2026-12-30）
+│   ├── tf_px.parquet     # TF 报价 7,618,853 行 / 48.7MB（BTC/ETH/SOL/BNB）
+│   └── registry.json     # 数据窗口（入库，可审计）
 └── README.md
 ```
+
+### data_layer.py（D1）
+
+```sh
+python3 data_layer.py build      # 生成 3 个 parquet + registry.json
+python3 data_layer.py info       # 看数据窗口
+python3 data_layer.py selftest   # load<1s 自检 → 实测 0.05–0.22s
+```
+
+| 数据集 | 行 | 标的 | 窗口 |
+|---|---:|---:|---|
+| crypto_1m | 1,620,000 | 25 alt | 2026-10-12 ~ 2026-11-26（1m）|
+| ashare_daily | 299,824 | 375 | 2023-08-01 ~ 2026-12-30 |
+| tf_px | 7,618,853 | 4 (BTC/ETH/SOL/BNB) | 2026-12-08 ~ 2026-12-31 |
 
 ### harness.py（2026-12-31 加）
 
