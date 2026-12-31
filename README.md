@@ -9,9 +9,25 @@
 ```
 quant-factory/
 ├── workbench_lite.py     # 「趋势工作台 Lite」：8 指标 × 2 周期 × N 币 → 偏多/偏空票数（已跑通）
+├── harness.py            # 回放评估闸门：t=(mean/std)*sqrt(n) · 70/30 留出 · 25% haircut · REJECT/PASS
 ├── data/                 # 验证用数据（不入库）
 │   └── tf_px.parquet     # 415MB jsonl → 48.7MB（ZSTD），2.1s，7,618,853 行
 └── README.md
+```
+
+### harness.py（2026-12-31 加）
+
+按 poxxwavve 6 步法的数学闸门：读 `independent-trading/data/klines` 的 1m K 线 → 重采样 1h/4h → 3 个 demo 策略 →
+`n / 均利 / std / t / 训练 t / 测试 t / haircut / verdict`。
+
+```sh
+python3 harness.py --tf 1h
+```
+实测（25 个 alt 币 × 1h × 45 天，双边费 0.2%，持 4 根，5.5s）：
+```
+ema_long   n=1821 mean=-0.25% t=-2.22 t_tr=-0.62 t_te=-5.80 haircut=-0.19% -> REJECT
+rev_long   n=1126 mean=+0.83% t=+2.67 t_tr=+2.85 t_te=+0.58 haircut=+0.62% -> REJECT
+mom_short  n=1181 mean=-0.23% t=-0.98 t_tr=-1.47 t_te=+1.48 haircut=-0.17% -> REJECT
 ```
 
 ### workbench_lite.py
